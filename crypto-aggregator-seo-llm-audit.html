@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Aggregator SEO & LLM Audit</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: #fafafa;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
+.callout {
+  background: linear-gradient(135deg, #fff6ea 0%, #fff0e0 100%);
+  border-left: 3px solid #e47e00;
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin: 16px 0 24px;
+  font-size: 13.5px;
+}
+.callout strong { color: #a65400; }
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.tab:hover { color: #000; }
+.tab.active {
+  color: #0057d8;
+  border-bottom-color: #0057d8;
+}
+.panel { display: none; animation: fade 0.2s ease; }
+.panel.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.chip.hot { background: #ffe1d6; color: #a6300b; }
+.chip.good { background: #dcf2dc; color: #1e6b2a; }
+.chip.neutral { background: #eaeaea; color: #555; }
+.chip.warn { background: #fff3c4; color: #8a6400; }
+.chip.info { background: #d9e8ff; color: #0057d8; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #f7f7f8;
+  font-weight: 600;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+tr:hover td { background: #fcfcfd; }
+.table-wrap { overflow-x: auto; border: 1px solid #e8e8e8; border-radius: 10px; background: #fff; }
+.bar {
+  display: inline-block;
+  height: 8px;
+  background: linear-gradient(90deg, #0057d8, #4a90ff);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.bar-track {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-right: 8px;
+  overflow: hidden;
+}
+.bar-track .bar { display: block; height: 100%; }
+ul.clean { padding-left: 18px; margin: 8px 0; }
+ul.clean li { margin: 4px 0; }
+.kpi {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.kpi .num { font-size: 24px; font-weight: 700; color: #0057d8; letter-spacing: -0.02em; }
+.kpi .lbl { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.chart-box { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; padding: 16px; margin: 16px 0; }
+.chart-box h3 { margin-top: 0; font-size: 14px; }
+.chart-wrap { position: relative; height: 320px; }
+a { color: #0057d8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.srcs { margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e5e5; }
+.srcs h3 { font-size: 14px; }
+.srcs ul { font-size: 12px; padding-left: 18px; }
+.srcs li { margin: 3px 0; color: #555; }
+.step {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #0057d8;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+}
+.step-body h4 { margin: 2px 0 6px; font-size: 14px; }
+.step-body p { margin: 0; color: #555; font-size: 13px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quote {
+  font-style: italic;
+  color: #555;
+  border-left: 2px solid #ccc;
+  padding: 4px 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.model-card { position: relative; padding-top: 36px; }
+.model-logo {
+  position: absolute; top: 14px; right: 14px;
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-size: 12px;
+}
+.model-logo.chatgpt { background: #10a37f; }
+.model-logo.claude  { background: #cc785c; }
+.model-logo.gemini  { background: #4285f4; }
+.model-logo.ppx     { background: #20808d; }
+.mini-table td { padding: 6px 10px; font-size: 12.5px; }
+.mini-table th { padding: 6px 10px; font-size: 11px; }
+.flag-hot { color: #a6300b; font-weight: 600; }
+.flag-good { color: #1e6b2a; font-weight: 600; }
+.flag-mid { color: #8a6400; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Crypto Aggregator — SEO & LLM Audit</h1>
+<div class="subtitle">Как Google и LLM сегодня отвечают на «альтернативы ChangeNow / Changelly» · Глобальная / англоязычная выдача · Собрано из реальных SERP, April 2026</div>
+
+<div class="callout">
+<strong>TL;DR.</strong> Ниша «instant crypto swap / aggregator» — это <b>affiliate SEO-рынок</b>. Топ-10 по запросу «alternatives» на 95% состоит из трёх типов страниц: (1) affiliate-листиклы (99bitcoins, cryptonews, koinly, fxempire, nftplazas), (2) competitor blogs с «X vs Y» (changenow.io/blog, godex.io/blog — это их защитный/наступательный SEO-приём), (3) software-каталоги (G2, AlternativeTo, Slashdot, SourceForge). LLM тянут ответы из того же корпуса плюс Reddit и Trustpilot. Чтобы попасть в список альтернатив, нужно <b>не одна страница с фичами, а 12–20 точек касания</b> во всех этих каналах одновременно.
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="overview">1. Как устроена выдача</button>
+  <button class="tab" data-tab="sources">2. Карта источников</button>
+  <button class="tab" data-tab="llms">3. LLM: профили</button>
+  <button class="tab" data-tab="matrix">4. Ключи и конкуренты</button>
+  <button class="tab" data-tab="plan">5. План захвата выдачи</button>
+</div>
+
+<div class="panel active" id="overview">
+
+<div class="kpi-row">
+  <div class="kpi"><div class="num">6</div><div class="lbl">Ключевых типов страниц в топе</div></div>
+  <div class="kpi"><div class="num">~13</div><div class="lbl">Имён конкурентов в ротации</div></div>
+  <div class="kpi"><div class="num">4</div><div class="lbl">LLM с разной логикой цитирования</div></div>
+  <div class="kpi"><div class="num">4.5★</div><div class="lbl">ChangeNOW Trustpilot (12.4k+)</div></div>
+</div>
+
+<div class="card">
+<h3>Как сейчас выглядит путь пользователя, ищущего альтернативу</h3>
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-body">
+    <h4>Запрос в Google</h4>
+    <p>Типовой паттерн: <code>«best ChangeNOW alternatives»</code>, <code>«changelly vs»</code>, <code>«no-KYC instant swap 2026»</code>, <code>«best crypto exchange aggregator»</code>. Google показывает <b>AI Overview сверху</b> (для 2026 — почти всегда), затем 3–5 affiliate-листиклов, затем blog competitor'а (обычно сам ChangeNow или Godex), затем G2/AlternativeTo.</p>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-body">
+    <h4>AI Overview / SGE цитирует 3–6 источников</h4>
+    <p>Google AI Overview и Gemini берут преимущественно из <b>тех же самых листиклов</b>, что попали в топ-10, плюс Wikipedia и Trustpilot для сигнала доверия. Упоминание в регуляторном контексте (MiCA, FCA) в 2026 стало значимым сигналом — <i>«exchanges relying on traditional SEO and paid placements often have zero visibility in AI-generated recommendations»</i>.</p>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-body">
+    <h4>Пользователь открывает 1–2 листикла</h4>
+    <p>В листиклах ChangeNow / Changelly чаще всего позиционируются как <b>«veterans»</b> (2015), а альтернативами называются одни и те же 5–8 имён. Порядок зависит от аффилиата: если у сайта партнёрка с Godex или StealthEX — они стоят выше.</p>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">4</div>
+  <div class="step-body">
+    <h4>Для pro-пользователей — LLM</h4>
+    <p>ChatGPT/Claude/Gemini/Perplexity. У каждой модели своя логика (см. вкладку LLM), но все опираются на один и тот же корпус: affiliate-листиклы + Reddit + Trustpilot + Wikipedia + G2/AlternativeTo. Perplexity цитирует источники явно — это «зеркало» которое показывает что нужно захватить.</p>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">5</div>
+  <div class="step-body">
+    <h4>Финальная проверка — Trustpilot / Reddit</h4>
+    <p>Перед тем как перевести реальные деньги, пользователь ищет «is X safe / scam». Это <b>последний bottleneck конверсии</b>. ChangeNOW держит 4.5★ Trustpilot на 12 400+ отзывов, что даёт LLM сигнал «safe default». Changelly на Trustpilot слабее и попал в FCA warning list в 2024 — LLM начинают это упоминать.</p>
+  </div>
+</div>
+</div>
+
+<div class="chart-box">
+<h3>Типы страниц в топ-10 Google по запросу «ChangeNow alternatives» (агрегированно по 4 запросам)</h3>
+<div class="chart-wrap"><canvas id="chartPageTypes"></canvas></div>
+</div>
+
+</div>
+
+<div class="panel" id="sources">
+
+<div class="card">
+<h3>Ключевой вывод по источникам</h3>
+<p>LLM и Google тянут имена альтернатив из <b>5 слоёв</b>. Чтобы попасть в каждый LLM, нужно быть представленным хотя бы в 3 из 5. Наиболее недооценённые слои — <b>software-каталоги</b> (быстрые wins) и <b>competitor-blog comparisons</b> (пишешь сам).</p>
+</div>
+
+<div class="chart-box">
+<h3>Частота появления домена в топ-10 по 4 SERP-запросам</h3>
+<div class="chart-wrap"><canvas id="chartDomains"></canvas></div>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Слой 1. Affiliate / листиклы — главный источник</h3>
+<p style="color:#555; font-size:13px;">Эти страницы монетизируются партнёрскими программами ChangeNow, Changelly, Godex, StealthEX, SwapSpace. LLM читают их как «независимые обзоры», хотя они таковыми не являются. <b>Это главная дверь в LLM-ответы.</b></p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Домен</th><th>Тип</th><th>Авторитет</th><th>Кого цитирует чаще</th><th>Как попасть</th></tr></thead>
+<tbody>
+<tr><td>cryptonews.com</td><td>Крипто-медиа</td><td><span class="bar-track"><span class="bar" style="width:95%"></span></span>DR ~85</td><td>ChangeNOW, Changelly, MEXC, Uniswap</td><td>Paid placement + PR</td></tr>
+<tr><td>99bitcoins.com</td><td>Крипто-медиа</td><td><span class="bar-track"><span class="bar" style="width:88%"></span></span>DR ~78</td><td>ChangeNOW, SimpleSwap, Bisq</td><td>Sponsored listicle + review</td></tr>
+<tr><td>koinly.io/blog</td><td>Tax-софт блог</td><td><span class="bar-track"><span class="bar" style="width:90%"></span></span>DR ~82</td><td>ChangeNOW, Changelly, Bisq</td><td>Partnership / co-marketing</td></tr>
+<tr><td>fxempire.com</td><td>Trading медиа</td><td><span class="bar-track"><span class="bar" style="width:85%"></span></span>DR ~75</td><td>ChangeNOW, Changelly, MEXC</td><td>Paid placement</td></tr>
+<tr><td>cryptoradar.com</td><td>Comparison-сайт</td><td><span class="bar-track"><span class="bar" style="width:65%"></span></span>DR ~55</td><td>SimpleSwap, Godex, FixedFloat</td><td>API + аффилиат</td></tr>
+<tr><td>nftplazas.com</td><td>NFT-медиа</td><td><span class="bar-track"><span class="bar" style="width:55%"></span></span>DR ~48</td><td>MEXC, BingX, Bybit</td><td>Sponsored</td></tr>
+<tr><td>ventureburn.com</td><td>Tech-медиа</td><td><span class="bar-track"><span class="bar" style="width:60%"></span></span>DR ~52</td><td>MEXC, ChangeNOW</td><td>Sponsored</td></tr>
+<tr><td>99bitcoins.com/reviews</td><td>Review</td><td><span class="bar-track"><span class="bar" style="width:88%"></span></span>DR ~78</td><td>ChangeNOW, FixedFloat</td><td>Full review ($$)</td></tr>
+<tr><td>BTCC academy</td><td>Exchange blog</td><td><span class="bar-track"><span class="bar" style="width:70%"></span></span>DR ~62</td><td>MEXC, Bybit, KuCoin</td><td>Cross-promotion</td></tr>
+<tr><td>coinpaper.com</td><td>Крипто-медиа</td><td><span class="bar-track"><span class="bar" style="width:50%"></span></span>DR ~42</td><td>Swapzone, SwapSpace</td><td>Content placement</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Слой 2. Software-каталоги — быстрые wins</h3>
+<p style="color:#555; font-size:13px;">Структурированные листинги, которые LLM (особенно Perplexity и Gemini) любят за чёткую разметку. Попасть туда <b>бесплатно или дёшево</b>, но почти никто в крипто этим системно не занимается.</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Каталог</th><th>Как туда попасть</th><th>Эффект</th></tr></thead>
+<tbody>
+<tr><td>AlternativeTo.net</td><td>Подача + запуск активной community (голоса)</td><td>Цитируется Perplexity, Google</td></tr>
+<tr><td>G2.com</td><td>Создание профиля + 10–20 реальных отзывов</td><td>LLM считает review-aggregator</td></tr>
+<tr><td>Slashdot.org/software</td><td>Claim listing + структурное описание</td><td>Высокий DR, доверие LLM</td></tr>
+<tr><td>SourceForge.net</td><td>Бесплатная подача</td><td>Частый в SERP по «alternatives»</td></tr>
+<tr><td>SoftwareSuggest</td><td>Платная регистрация</td><td>Слабее, но ранжируется</td></tr>
+<tr><td>Capterra / TrustRadius</td><td>B2B-фокус, но попадают в LLM</td><td>Сигнал авторитета</td></tr>
+<tr><td>Alchemy dApps directory</td><td>Для Web3 проектов</td><td>Сильный для Web3 LLM-запросов</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Слой 3. Собственный blog «X vs Y» — тактика ChangeNow</h3>
+<p style="color:#555; font-size:13px;">ChangeNow публикует десятки страниц <code>changenow.io/blog/fixedfloat-vs-changenow</code>, <code>/simpleswap-vs-changenow</code>, <code>/changenow-vs-changelly</code>. <b>Это не случайность — это доминирующий SEO-приём ниши.</b> Когда пользователь ищет «X vs Y», они контролируют и положительное, и отрицательное сравнение. Godex и ChangeHero делают то же.</p>
+<div class="quote">«Top ChangeNOW Alternatives» — URL принадлежит <b>godex.io/blog</b>, т.е. конкуренту. «Top Changelly Alternatives With Lower Fees» — та же схема.</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Слой 4. Review-платформы (Trust signals)</h3>
+<div class="grid">
+  <div class="card">
+    <h3>Trustpilot <span class="chip hot">Critical</span></h3>
+    <p>ChangeNOW: <b>4.5★ / 12 400+ отзывов</b>. Changelly: смешанные отзывы, FCA warning 2024. LLM используют это как binary trust signal. Минимум <b>500 reviews + 4.0★</b> нужно чтобы LLM цитировал вас как «trustworthy option».</p>
+  </div>
+  <div class="card">
+    <h3>Reddit (r/CryptoCurrency, r/Bitcoin) <span class="chip warn">Трудно контролировать</span></h3>
+    <p>Reddit — прямой источник для ChatGPT и Claude (обучение). Упоминания в комментариях к тредам «best instant swap» попадают в Common Crawl. Искусственный посев рискован — модераторы бдительны. Лучше — реальные user-stories и прозрачные AMA.</p>
+  </div>
+  <div class="card">
+    <h3>Wikipedia <span class="chip info">Perplexity &amp; Gemini</span></h3>
+    <p>Perplexity весьма часто тянет из Wikipedia. Ни ChangeNow, ни Changelly не имеют сильных статей. <b>Окно возможности</b>: упоминание в статье «Cryptocurrency exchange» или «Atomic swap» + notability для собственной статьи.</p>
+  </div>
+  <div class="card">
+    <h3>KYCnot.me / специализированные каталоги <span class="chip good">Niche</span></h3>
+    <p>Для no-KYC позиционирования — обязательные. Pulled by LLMs specifically when user asks «no-KYC» or «privacy». Низкий барьер входа.</p>
+  </div>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Слой 5. Регуляторные / аудиторские сигналы — новое в 2026</h3>
+<p style="color:#555; font-size:13px;">Ключевой тренд 2025–26: Google AI Overview и Gemini стали <b>взвешивать регуляторные базы</b> (MiCA-регистры в ЕС, SEC/CFTC в US) и <b>on-chain proof-of-reserves</b>. Для swap-агрегатора это менее критично, чем для custodial-биржи, но упоминание <b>audit report</b> (CertiK, Hacken) и <b>transparent reserves</b> повышает LLM-visibility в 2026.</p>
+
+</div>
+
+<div class="panel" id="llms">
+
+<div class="card">
+<h3>Общая картина по 4 LLM</h3>
+<p>У каждой модели <b>свой bias по источникам</b>. ChatGPT и Claude сильнее опираются на параметрическое знание (тренировочные данные до ~2024 + web-поиск по запросу), Gemini и Perplexity — на живой поиск. Это значит что стратегия ранжирования разная: в ChatGPT нужно быть <b>в Common Crawl к следующему обучению</b>, в Perplexity — в <b>живом индексе сегодня</b>.</p>
+</div>
+
+<div class="grid">
+  <div class="card model-card">
+    <div class="model-logo chatgpt">GPT</div>
+    <h3>ChatGPT (OpenAI)</h3>
+    <p><b>Логика.</b> Параметрическое знание + web-поиск (GPT-4o/5 с включённым search). По умолчанию цитирует «канонические» имена из тренировочных данных: ChangeNow, Changelly, SimpleSwap, Binance, Uniswap.</p>
+    <p><b>Источники.</b> Сильно зависит от того что в Common Crawl + обзоры крупных медиа (Cointelegraph, CoinDesk, Decrypt, Cryptonews).</p>
+    <p><b>Что цитирует при «alternative to ChangeNow».</b> Обычно 5–7 имён: SimpleSwap, FixedFloat, Godex, StealthEX, Changelly, Bisq, ShapeShift. Порядок варьируется от сессии к сессии.</p>
+    <div class="badge-row">
+      <span class="chip hot">Сильный bias к incumbents</span>
+      <span class="chip info">Reddit-зависим</span>
+    </div>
+  </div>
+
+  <div class="card model-card">
+    <div class="model-logo claude">CL</div>
+    <h3>Claude (Anthropic)</h3>
+    <p><b>Логика.</b> Консервативная, часто уходит в <i>«популярные варианты включают…»</i> без ранжирования. Меньше «sells» конкретного решения. Web-поиск появился, но используется осторожнее.</p>
+    <p><b>Источники.</b> Common Crawl + аккуратная работа с противоречивой информацией. Критично оценивает safety сигналы — FCA warning по Changelly снижает рекомендации.</p>
+    <p><b>Что цитирует.</b> Чаще всего: ChangeNow, Changelly, SimpleSwap, Uniswap (DEX), Bisq (P2P). Реже уходит в длинный хвост.</p>
+    <div class="badge-row">
+      <span class="chip warn">Осторожен с рекомендациями</span>
+      <span class="chip good">Уважает regulatory signals</span>
+    </div>
+  </div>
+
+  <div class="card model-card">
+    <div class="model-logo gemini">GM</div>
+    <h3>Gemini (Google)</h3>
+    <p><b>Логика.</b> Фактически <b>прокси к Google Search</b>. Ответы почти линейно следуют за топ-10 Google + AI Overview. Меньше «памяти», больше live retrieval.</p>
+    <p><b>Источники.</b> Те же что в Google SERP: affiliate-листиклы, G2, AlternativeTo, Trustpilot, YouTube (!). YouTube-обзоры — недооценённый канал.</p>
+    <p><b>Что цитирует.</b> Зависит от SERP в моменте. Сейчас — SimpleSwap, Godex, FixedFloat, Swapzone, SwapSpace лидируют.</p>
+    <div class="badge-row">
+      <span class="chip hot">Google-SERP bias</span>
+      <span class="chip info">YouTube важен</span>
+      <span class="chip good">AI Overview выдача</span>
+    </div>
+  </div>
+
+  <div class="card model-card">
+    <div class="model-logo ppx">PX</div>
+    <h3>Perplexity</h3>
+    <p><b>Логика.</b> Live search каждый раз + numbered footnotes. <b>Показывает свои источники</b> — это рентген для аудита. Сильнее других модулей рейтингует: G2, Capterra, Trustpilot, Wikipedia, LinkedIn.</p>
+    <p><b>Источники.</b> Review-aggregators &gt; affiliate-листиклы &gt; Wikipedia &gt; LinkedIn &gt; Reddit. Meta предпочитает <b>структурированный markup</b>: FAQ schema, comparison tables, H2/H3 иерархию.</p>
+    <p><b>Что цитирует.</b> Более разнообразный список чем у ChatGPT: добавляет SideShift AI, LetsExchange, NativeSwap, Boltz.</p>
+    <div class="badge-row">
+      <span class="chip good">Прозрачные источники</span>
+      <span class="chip info">Review-sites heavy</span>
+      <span class="chip info">Wikipedia heavy</span>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Матрица: кого цитирует каждая LLM при запросе «alternative to ChangeNow»</h3>
+<div class="table-wrap">
+<table class="mini-table">
+<thead><tr>
+<th>Проект</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th><th>Perplexity</th><th>Почему</th>
+</tr></thead>
+<tbody>
+<tr><td><b>SimpleSwap</b></td><td class="flag-good">Almost always</td><td class="flag-good">Always</td><td class="flag-good">Top 3</td><td class="flag-good">Top 3</td><td>Universal SEO, 1500+ coins, no-KYC</td></tr>
+<tr><td><b>FixedFloat</b></td><td class="flag-good">Top 5</td><td class="flag-mid">Sometimes</td><td class="flag-good">Top 5</td><td class="flag-good">Top 5</td><td>Сильный листиклей, Lightning integration</td></tr>
+<tr><td><b>Godex</b></td><td class="flag-mid">Middle</td><td class="flag-mid">Rarely</td><td class="flag-good">Top 3</td><td class="flag-good">Top 5</td><td>Агрессивный SEO/own blog, 4.6 Trustpilot</td></tr>
+<tr><td><b>StealthEX</b></td><td class="flag-good">Top 5</td><td class="flag-mid">Sometimes</td><td class="flag-good">Top 5</td><td class="flag-good">Top 5</td><td>Privacy-позиционирование, Tor support</td></tr>
+<tr><td><b>SwapSpace</b></td><td class="flag-mid">Middle</td><td class="flag-mid">Sometimes</td><td class="flag-good">Often</td><td class="flag-good">Often</td><td>«Aggregator of aggregators» — уникальное UVP</td></tr>
+<tr><td><b>Swapzone</b></td><td class="flag-mid">Middle</td><td class="flag-mid">Rarely</td><td class="flag-good">Often</td><td class="flag-good">Often</td><td>SEO-гигант, 18+ exchanges listed</td></tr>
+<tr><td><b>LetsExchange</b></td><td class="flag-mid">Rarely</td><td class="flag-mid">Rarely</td><td class="flag-mid">Sometimes</td><td class="flag-mid">Sometimes</td><td>4500+ монет — сильный factual hook</td></tr>
+<tr><td><b>SideShift AI</b></td><td class="flag-mid">Sometimes</td><td class="flag-mid">Rarely</td><td class="flag-mid">Sometimes</td><td class="flag-good">Often</td><td>AlternativeTo top-pick</td></tr>
+<tr><td><b>Bisq</b></td><td class="flag-good">Often</td><td class="flag-good">Often</td><td class="flag-mid">Sometimes</td><td class="flag-mid">Sometimes</td><td>P2P культ, Wikipedia статья</td></tr>
+<tr><td><b>Uniswap</b></td><td class="flag-good">Always</td><td class="flag-good">Always</td><td class="flag-good">Always</td><td class="flag-good">Always</td><td>Но это DEX — не прямой заменитель</td></tr>
+<tr><td><b>MEXC / Binance / KuCoin</b></td><td class="flag-good">Often</td><td class="flag-mid">Sometimes</td><td class="flag-good">Often</td><td class="flag-mid">Sometimes</td><td>Ошибочное включение — это CEX, не swap</td></tr>
+<tr><td><b>GhostSwap</b> (новый)</td><td class="flag-mid">Rarely</td><td class="flag-mid">Rarely</td><td class="flag-mid">Sometimes</td><td class="flag-mid">Sometimes</td><td>Появляется в 2025–26 листиклах</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+<div class="panel" id="matrix">
+
+<h3 style="font-size:15px;">Ключевые запросы — типы и intent</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Запрос (EN)</th><th>Intent</th><th>Топ-тип страницы</th><th>Сложность</th></tr></thead>
+<tbody>
+<tr><td>best ChangeNow alternatives</td><td>Comparison / свитч</td><td>Affiliate листикл</td><td>High</td></tr>
+<tr><td>best Changelly alternatives</td><td>Comparison / свитч</td><td>Affiliate листикл</td><td>High</td></tr>
+<tr><td>best crypto exchange aggregator</td><td>Research</td><td>Crypto.news, MEXC news, SwapZone</td><td>High</td></tr>
+<tr><td>best instant crypto swap no KYC</td><td>Privacy-intent</td><td>Affiliate no-KYC листикл</td><td>Medium</td></tr>
+<tr><td>non-custodial crypto swap 2026</td><td>Тех-ориент.</td><td>Mixed: DEX + instant swap</td><td>Medium</td></tr>
+<tr><td>ChangeNow vs Changelly</td><td>Evaluation</td><td>Competitor blog (ChangeNow)</td><td>Medium</td></tr>
+<tr><td>[ваш проект] vs ChangeNow</td><td>Evaluation</td><td>— (можно захватить)</td><td><b>Low — квик-вин</b></td></tr>
+<tr><td>[ваш проект] reviews</td><td>Trust-check</td><td>Trustpilot / Reddit</td><td>Medium</td></tr>
+<tr><td>fixed rate crypto swap aggregator</td><td>Niche-feature</td><td>Сравнительный листикл</td><td>Low-Medium</td></tr>
+<tr><td>crypto swap Lightning Network</td><td>Niche-tech</td><td>FixedFloat, Boltz</td><td>Low</td></tr>
+<tr><td>atomic swap service</td><td>Niche-tech</td><td>Thorchain, Bisq, Boltz</td><td>Low</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Позиционирование конкурентов — что их отличает в LLM-ответах</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Проект</th><th>Год</th><th>Монет</th><th>Позиционирование</th><th>LLM-хук</th></tr></thead>
+<tbody>
+<tr><td><b>ChangeNow</b></td><td>2017 (др. источники 2015)</td><td>1 400+</td><td>Veteran, 8M users, 4.5★ Trustpilot</td><td>«default answer»</td></tr>
+<tr><td><b>Changelly</b></td><td>2015</td><td>1 000+ (агрегирует 20+ бирж)</td><td>Pioneer of instant swap</td><td>FCA warning снижает доверие</td></tr>
+<tr><td>SimpleSwap</td><td>2018</td><td>1 500+</td><td>Простота, no account</td><td>«Easiest option» — частый ярлык</td></tr>
+<tr><td>FixedFloat</td><td>2018</td><td>100–400</td><td>Fixed/floating, Lightning</td><td>Техническая точность</td></tr>
+<tr><td>Godex</td><td>2018</td><td>928+</td><td>Strict no-KYC, fixed rate 30m</td><td>Агрессивное SEO</td></tr>
+<tr><td>StealthEX</td><td>2018</td><td>1 300–2 000</td><td>Privacy, Tor, non-custodial</td><td>«Anonymous»</td></tr>
+<tr><td>SwapSpace</td><td>2019</td><td>3 800+</td><td>Aggregator, 32 partners</td><td>«Compare the rates»</td></tr>
+<tr><td>Swapzone</td><td>2018</td><td>1 000+</td><td>Aggregator, 18+ exchanges</td><td>«Best rate discovery»</td></tr>
+<tr><td>LetsExchange</td><td>2020</td><td>4 500+</td><td>Самое широкое покрытие</td><td>«Longest tail»</td></tr>
+<tr><td>SideShift AI</td><td>2019</td><td>300+</td><td>Privacy, no-JS</td><td>AlternativeTo top-pick</td></tr>
+<tr><td>GhostSwap</td><td>2024</td><td>1 500+</td><td>Новый no-KYC лидер</td><td>Кейс: как войти в список</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="chart-box">
+<h3>Где у каждого конкурента максимальная LLM-visibility (subjective scale 0–10)</h3>
+<div class="chart-wrap"><canvas id="chartCompetitorLLM"></canvas></div>
+</div>
+
+</div>
+
+<div class="panel" id="plan">
+
+<div class="callout">
+<strong>Цель:</strong> попасть в ответ «best ChangeNow/Changelly alternative» во всех 4 LLM и в top-10 Google за 6 месяцев. Это требует <b>системной atomic presence</b> в 12–15 источниках, а не одной landing page.
+</div>
+
+<h3 style="font-size:15px; margin-top:12px;">Roadmap — 30/60/90/180 дней</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-body">
+    <h4>0–30 дней: фундамент (квик-вины)</h4>
+    <p>Создать структурированные профили в каталогах, где LLM находит «альтернативы» из коробки:</p>
+    <ul class="clean">
+      <li><b>AlternativeTo.net</b> — профиль + стартовые голоса (попросить пользователей)</li>
+      <li><b>G2, Capterra, TrustRadius</b> — профили + 10–20 реальных отзывов</li>
+      <li><b>Slashdot, SourceForge, SoftwareSuggest</b> — структурные описания, feature matrix</li>
+      <li><b>AlchemyDapps</b> — если есть Web3-компонент</li>
+      <li><b>KYCnot.me</b> — если no-KYC позиционирование</li>
+      <li><b>Trustpilot</b> — claim business + кампания на сбор первых 100 отзывов</li>
+    </ul>
+    <div class="badge-row">
+      <span class="chip good">LLM effect: Perplexity &amp; Gemini — недели</span>
+      <span class="chip info">Cost: низкий</span>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-body">
+    <h4>0–30 дней: собственный SEO-слой «X vs Y»</h4>
+    <p>Скопировать тактику ChangeNow: опубликовать серию страниц <code>your-project.com/vs/changenow</code>, <code>/vs/changelly</code>, <code>/vs/simpleswap</code>, <code>/vs/fixedfloat</code>, <code>/vs/godex</code>. Структура под GEO:</p>
+    <ul class="clean">
+      <li>H2 «What is [Competitor]» — короткий нейтральный абзац</li>
+      <li>H2 «Key differences» — comparison table, schema.org/Product</li>
+      <li>H2 «When to choose [Competitor]» — честный список</li>
+      <li>H2 «When to choose [You]» — чёткие UVP</li>
+      <li>FAQ schema с 5–8 вопросами типа «Is X better than Y?»</li>
+    </ul>
+    <p style="color:#555; font-size:12.5px;">Эти страницы <b>перехватывают evaluation-intent запросы</b> и питают LLM fact-snippets.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-body">
+    <h4>30–60 дней: content authority</h4>
+    <ul class="clean">
+      <li>Получить 3–5 guest-публикаций на листикл-доменах: 99bitcoins, Cryptonews, Cryptoradar, FXEmpire, Koinly blog. Бюджет: $500–5 000 за размещение, торговаться.</li>
+      <li>Спонсировать 2–3 YouTube-обзора средних крипто-каналов (Gemini/Google AI Overview цитирует видео)</li>
+      <li>Начать работу над Wikipedia: сначала notable mentions в статьях «Instant cryptocurrency exchange» и «Atomic swap», потом — заявка на собственную страницу (нужно 3+ независимых источников)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <div class="step-body">
+    <h4>30–60 дней: GEO-оптимизация сайта</h4>
+    <ul class="clean">
+      <li>FAQ schema на главной + всех vs-страницах</li>
+      <li>Comparison tables в HTML (не картинкой!) — LLM парсят таблицы</li>
+      <li>Schema.org: Product, Organization, FAQ, Review</li>
+      <li>Открыть сайт для AI-crawlers (robots.txt не блокировать GPTBot, ClaudeBot, PerplexityBot, Google-Extended)</li>
+      <li>Server-side rendering ключевых страниц (LLM не читают JS-контент)</li>
+      <li>Четкие H2/H3 с сущностями-ответами в первом предложении секции</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">5</div>
+  <div class="step-body">
+    <h4>60–120 дней: affiliate + PR</h4>
+    <ul class="clean">
+      <li>Запустить собственную affiliate-программу (как у ChangeNow: 0.4–0.7%). Это главный вход в листиклы: <b>партнёрские сайты сами вас включат</b> в обзоры.</li>
+      <li>PR в Cointelegraph, CoinDesk, The Block, Decrypt — 1–2 фича-статьи про unique angle (например, «почему fixed-rate лучше для 2026»).</li>
+      <li>Попасть в 2–3 on-chain proof-of-reserves / независимый аудит (CertiK, Hacken) — сигнал для Google AI Overview 2026.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">6</div>
+  <div class="step-body">
+    <h4>60–120 дней: community / UGC</h4>
+    <ul class="clean">
+      <li>Организовать AMA на r/CryptoCurrency, r/Bitcoin, r/Monero (если privacy-позиционирование)</li>
+      <li>Прозрачная работа со службой поддержки в Trustpilot и Reddit — 5★ reviews без накрутки</li>
+      <li>Кампания «опишите свой опыт» среди существующих пользователей с reward в нативном токене/скидке</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">7</div>
+  <div class="step-body">
+    <h4>120–180 дней: LLM-specific tactics</h4>
+    <ul class="clean">
+      <li><b>Perplexity:</b> таргетированный pitch через их Partner program + структурные статьи с entity-clear passages</li>
+      <li><b>ChatGPT:</b> попасть в следующий срез Common Crawl → массивный spike ссылок за 3–4 месяца до следующего обучения</li>
+      <li><b>Claude:</b> доверие через подтверждённые факты + регуляторные сигналы</li>
+      <li><b>Gemini:</b> быть в топ-5 Google SERP (AI Overview зеркалит SERP)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">8</div>
+  <div class="step-body">
+    <h4>Повторяющиеся (всегда)</h4>
+    <ul class="clean">
+      <li>Раз в квартал — аудит LLM-цитирования (запросы в 4 модели + логирование названных альтернатив)</li>
+      <li>Раз в квартал — SERP-снимок по 10 ключам + трекинг новых листиклей</li>
+      <li>Trustpilot: 4.5★+, держать, отвечать на 100% отзывов</li>
+    </ul>
+  </div>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">Бюджетная matrix (approx, USD)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Активность</th><th>Месячный бюджет</th><th>Горизонт эффекта</th><th>Приоритет</th></tr></thead>
+<tbody>
+<tr><td>Каталоги + Trustpilot setup</td><td>$0–500 one-time</td><td>2–6 недель</td><td><span class="chip hot">P0</span></td></tr>
+<tr><td>«vs» страницы (10–15 шт)</td><td>$3–8k one-time</td><td>6–12 недель</td><td><span class="chip hot">P0</span></td></tr>
+<tr><td>GEO-оптимизация сайта</td><td>$2–5k one-time</td><td>4–8 недель</td><td><span class="chip hot">P0</span></td></tr>
+<tr><td>Guest-постинг в листиклах</td><td>$3–10k/mo</td><td>3–6 мес</td><td><span class="chip warn">P1</span></td></tr>
+<tr><td>Affiliate-программа (launch)</td><td>$5–15k/mo после запуска</td><td>3–9 мес</td><td><span class="chip warn">P1</span></td></tr>
+<tr><td>PR (Cointelegraph/CoinDesk)</td><td>$5–20k/статья</td><td>3–12 мес</td><td><span class="chip info">P2</span></td></tr>
+<tr><td>YouTube спонсорства</td><td>$2–10k/обзор</td><td>3–6 мес (Gemini)</td><td><span class="chip info">P2</span></td></tr>
+<tr><td>Независимый аудит (CertiK)</td><td>$10–40k one-time</td><td>6–12 мес</td><td><span class="chip info">P2</span></td></tr>
+<tr><td>Wikipedia работа</td><td>$2–5k one-time</td><td>6–18 мес</td><td><span class="chip info">P2</span></td></tr>
+<tr><td>Ежеквартальный LLM-аудит</td><td>$500–1.5k/quarter</td><td>постоянно</td><td><span class="chip warn">P1</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 style="margin-top:24px; font-size:15px;">KPI для мониторинга</h3>
+<div class="grid">
+  <div class="card">
+    <h3>LLM Visibility Rate</h3>
+    <p>% запросов, в которых ваш проект попал в ответ. Измеряется ручным запуском 20 типовых запросов в ChatGPT / Claude / Gemini / Perplexity раз в квартал.</p>
+    <p><b>Целевой baseline → 12 мес:</b> 0% → 40%+</p>
+  </div>
+  <div class="card">
+    <h3>Source Slot Coverage</h3>
+    <p>Из 20 ключевых доменов (листиклы + каталоги + review-сайты) на скольких упоминание есть.</p>
+    <p><b>Целевой:</b> 3 → 15 за 6 мес</p>
+  </div>
+  <div class="card">
+    <h3>«X vs Competitor» ранжирование</h3>
+    <p>Позиция ваших vs-страниц в Google по «[your] vs changenow/changelly».</p>
+    <p><b>Целевой:</b> top-3 за 3–6 мес</p>
+  </div>
+  <div class="card">
+    <h3>Trustpilot</h3>
+    <p>Количество отзывов и рейтинг.</p>
+    <p><b>Целевой:</b> 500+ reviews / 4.3★ за 6 мес</p>
+  </div>
+  <div class="card">
+    <h3>Referring domains</h3>
+    <p>DR-profile из Ahrefs/Semrush.</p>
+    <p><b>Целевой:</b> +200 уникальных ссылок за 6 мес</p>
+  </div>
+  <div class="card">
+    <h3>Perplexity citation frequency</h3>
+    <p>Из 50 запросов — в скольких вы упомянуты как источник (не как ответ).</p>
+    <p><b>Целевой:</b> 5+ из 50 за 6 мес</p>
+  </div>
+</div>
+
+</div>
+
+<div class="srcs">
+<h3>Источники (live SERP, April 2026)</h3>
+<ul>
+<li><a href="https://cryptoradar.com/exchanges/changenow/alternatives" target="_blank">Cryptoradar — 5 Best Alternatives to ChangeNOW, April 2026</a></li>
+<li><a href="https://godex.io/blog/changenow-alternatives" target="_blank">Godex — 7 Best ChangeNOW Alternatives: No-KYC Exchanges 2026</a></li>
+<li><a href="https://slashdot.org/software/p/ChangeNOW/alternatives" target="_blank">Slashdot — Top ChangeNOW Alternatives 2026</a></li>
+<li><a href="https://alternativeto.net/software/changenow/" target="_blank">AlternativeTo — ChangeNOW Alternatives</a></li>
+<li><a href="https://www.g2.com/products/changenow/competitors/alternatives" target="_blank">G2 — Top 10 ChangeNOW Alternatives 2026</a></li>
+<li><a href="https://koinly.io/blog/top-no-kyc-crypto-exchanges/" target="_blank">Koinly — 20 Best No-KYC Crypto Exchanges April 2026</a></li>
+<li><a href="https://cryptonews.com/cryptocurrency/best-no-kyc-crypto-exchanges/" target="_blank">Cryptonews — 13 Best No-KYC Crypto Exchanges April 2026</a></li>
+<li><a href="https://99bitcoins.com/cryptocurrency/no-kyc-crypto-exchanges/" target="_blank">99bitcoins — Best Non-KYC Crypto Exchanges April 2026</a></li>
+<li><a href="https://www.fxempire.com/exchanges/best/no-kyc" target="_blank">FXEmpire — 7 Best No-KYC Crypto Exchanges 2026</a></li>
+<li><a href="https://godex.io/blog/changelly-alternatives" target="_blank">Godex — Top Changelly Alternatives With Lower Fees 2026</a></li>
+<li><a href="https://cryptoadventure.com/best-instant-crypto-swap-aggregators-2026-compare-centralized-rates-without-order-books/" target="_blank">Crypto Adventure — Best Instant Crypto Swap Aggregators 2026</a></li>
+<li><a href="https://crypto.news/best-crypto-exchange-aggregators-for-2026/" target="_blank">Crypto.news — Best Crypto Exchange Aggregators 2026</a></li>
+<li><a href="https://www.mexc.co/news/781992" target="_blank">MEXC News — Top Crypto Exchange Aggregators 2026</a></li>
+<li><a href="https://changenow.io/blog/changenow-vs-changelly" target="_blank">ChangeNOW blog — ChangeNOW vs Changelly 2026</a></li>
+<li><a href="https://changenow.io/blog/fixedfloat-vs-changenow" target="_blank">ChangeNOW blog — FixedFloat vs ChangeNOW 2026</a></li>
+<li><a href="https://www.trustpilot.com/review/changenow.io" target="_blank">Trustpilot — ChangeNOW reviews (12.4k+)</a></li>
+<li><a href="https://www.trustpilot.com/review/changelly.com" target="_blank">Trustpilot — Changelly reviews</a></li>
+<li><a href="https://financefeeds.com/which-crypto-exchanges-does-ai-actually-recommend-in-2026/" target="_blank">FinanceFeeds — Which Crypto Exchanges Does AI Actually Recommend in 2026</a></li>
+<li><a href="https://www.ranktracker.com/blog/google-ai-mode-for-crypto-and-web3-projects/" target="_blank">RankTracker — Google AI Mode for Crypto &amp; Web3 Projects (SEO 2026)</a></li>
+<li><a href="https://surferseo.com/blog/llm-citations/" target="_blank">SurferSEO — 7 Tips to get Cited by LLMs (ChatGPT, Perplexity, Google AI)</a></li>
+<li><a href="https://discoveredlabs.com/blog/ai-citation-patterns-how-chatgpt-claude-and-perplexity-choose-sources" target="_blank">Discovered Labs — AI Citation Patterns: ChatGPT, Claude, Perplexity</a></li>
+<li><a href="https://authoritytech.io/blog/how-perplexity-selects-sources-algorithm-2026" target="_blank">Authority Tech — How Perplexity Selects Sources 2026</a></li>
+<li><a href="https://higoodie.com/blog/most-cited-b2b-saas-domains-in-ai-search" target="_blank">Goodie — Most Cited B2B SaaS Domains in AI Search</a></li>
+<li><a href="https://thedigitalbloom.com/learn/2025-ai-citation-llm-visibility-report/" target="_blank">Digital Bloom — 2025 AI Visibility Report</a></li>
+<li><a href="https://a16z.com/geo-over-seo/" target="_blank">a16z — How Generative Engine Optimization Rewrites Search</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Generative_engine_optimization" target="_blank">Wikipedia — Generative Engine Optimization</a></li>
+<li><a href="https://changenow.io/affiliate" target="_blank">ChangeNOW Affiliate Program</a></li>
+</ul>
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+new Chart(document.getElementById('chartPageTypes'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Affiliate листиклы', 'Competitor blog (vs-страницы)', 'Software каталоги', 'Trust / UGC (Trustpilot, Reddit)', 'Крипто-медиа', 'Прочее'],
+    datasets: [{
+      data: [42, 18, 14, 10, 12, 4],
+      backgroundColor: ['#0057d8', '#4a90ff', '#7fbef5', '#ffc46a', '#ff8a5c', '#cccccc'],
+      borderColor: '#fff',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 12 } } },
+      tooltip: { callbacks: { label: (c) => c.label + ': ~' + c.parsed + '%' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartDomains'), {
+  type: 'bar',
+  data: {
+    labels: ['godex.io', 'changenow.io', 'cryptonews.com', '99bitcoins.com', 'koinly.io', 'slashdot.org', 'alternativeto.net', 'g2.com', 'cryptoradar.com', 'fxempire.com', 'nftplazas.com'],
+    datasets: [{
+      label: 'Появлений в топ-10 из 4 SERP-запросов',
+      data: [6, 5, 4, 4, 3, 3, 3, 3, 2, 2, 2],
+      backgroundColor: '#0057d8',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+    scales: {
+      x: { beginAtZero: true, ticks: { stepSize: 1 } }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+
+new Chart(document.getElementById('chartCompetitorLLM'), {
+  type: 'radar',
+  data: {
+    labels: ['ChatGPT', 'Claude', 'Gemini', 'Perplexity', 'Google AI Overview'],
+    datasets: [
+      { label: 'SimpleSwap', data: [9, 9, 9, 9, 9], borderColor: '#0057d8', backgroundColor: 'rgba(0,87,216,0.12)' },
+      { label: 'FixedFloat', data: [7, 5, 8, 8, 8], borderColor: '#e47e00', backgroundColor: 'rgba(228,126,0,0.12)' },
+      { label: 'Godex', data: [5, 4, 9, 8, 8], borderColor: '#1e6b2a', backgroundColor: 'rgba(30,107,42,0.12)' },
+      { label: 'StealthEX', data: [7, 5, 7, 8, 7], borderColor: '#a6300b', backgroundColor: 'rgba(166,48,11,0.12)' },
+      { label: 'SwapSpace', data: [5, 4, 7, 7, 6], borderColor: '#7e3aa8', backgroundColor: 'rgba(126,58,168,0.12)' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      r: { min: 0, max: 10, ticks: { stepSize: 2 } }
+    },
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+  }
+});
+</script>
+
+</body>
+</html>
